@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東勢果園日誌 | Dongshi Orchard Journal · 智慧微氣候與農事助手</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8F7F4',
+            hairline: '#EAE7E1',
+            sage: {
+              50: '#F2F6F4',
+              100: '#E1EBE6',
+              200: '#C3D7CD',
+              600: '#2E634D',
+              700: '#234E3C',
+              800: '#1B3D2F',
+              900: '#132B21',
+            },
+            persimmon: {
+              50: '#FDF6F0',
+              100: '#FAE8D8',
+              200: '#F4CEB0',
+              500: '#E57A35',
+              600: '#D96B27',
+              700: '#B55318',
+            },
+            ink: {
+              900: '#1E2421',
+              700: '#3D4742',
+              500: '#68736D',
+              400: '#939E98',
+            }
+          },
+          boxShadow: {
+            'card': '0 2px 12px -2px rgba(30, 36, 33, 0.04), 0 1px 3px -1px rgba(30, 36, 33, 0.03)',
+            'card-hover': '0 10px 25px -5px rgba(30, 36, 33, 0.07), 0 4px 10px -4px rgba(30, 36, 33, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F7F4;
+      color: #1E2421;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hairline-card {
+      background-color: #FFFFFF;
+      border: 1px solid #EAE7E1;
+      box-shadow: 0 2px 12px -2px rgba(30, 36, 33, 0.04), 0 1px 3px -1px rgba(30, 36, 33, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hairline-card:hover {
+      box-shadow: 0 10px 25px -5px rgba(30, 36, 33, 0.07), 0 4px 10px -4px rgba(30, 36, 33, 0.04);
+    }
+    @keyframes beaconPulse {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .beacon-ring::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #D96B27;
+      animation: beaconPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F7F4; }
+    ::-webkit-scrollbar-thumb { background: #D5D0C5; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B5AFA2; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-100 selection:text-sage-900">
+
+  <!-- ======================================================================= -->
+  <!-- TOP STICKY GLASSMORPHIC HEADER                                          -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Left: Minimalist Botanical Emblem + Brand Title -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-sage-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Minimalist Botanical Pear & Leaf SVG -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c1.8 0 3.2 1.2 3.2 2.8 0 1.6-1.4 2.8-3.2 2.8S8.8 7.4 8.8 5.8C8.8 4.2 10.2 3 12 3z" opacity="0.35" fill="currentColor"/>
+              <path d="M12 2v3" />
+              <path d="M12 5c2.5-1.5 5.5-.5 6 2" />
+              <path d="M9.5 8.5c-2.2 1.4-3.5 3.8-3.5 6.3 0 3.4 2.7 6.2 6 6.2s6-2.8 6-6.2c0-2.5-1.3-4.9-3.5-6.3-1.5-.9-3.5-.9-5 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight text-ink-900">東勢果園日誌</h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 tracking-wide">
+                Dongshi Orchard Journal
+              </span>
+            </div>
+            <p class="text-xs text-ink-500 font-medium mt-0.5">
+              智慧微氣候與農事助手 · 臺中東勢高接梨・甜柿・茂谷柑栽培觀測
+            </p>
+          </div>
+        </div>
+
+        <!-- Center/Right: Prominent Dongshi Station (C0F9U0) Status Pill + Modal Trigger -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative group">
+            <button onclick="toggleStationModal()" class="flex items-center gap-2.5 bg-white hover:bg-sage-50/70 border border-hairline px-3.5 py-2 rounded-full shadow-card transition cursor-pointer text-left">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
+                <span class="beacon-ring absolute inline-flex h-full w-full rounded-full"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-persimmon-600"></span>
+              </span>
+              <div class="text-xs">
+                <span class="text-ink-500 font-semibold">觀測站點：</span>
+                <span class="font-extrabold text-ink-900">中央氣象署 東勢站 (C0F9U0)</span>
+                <span class="hidden md:inline text-ink-400 mx-1.5">|</span>
+                <span class="hidden md:inline text-sage-700 font-bold">海拔 360m</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-persimmon-50 text-persimmon-700 border border-persimmon-200">
+                查看東勢站地形微氣候
+              </span>
+            </button>
+
+            <!-- Hover Popover with Exact Metadata -->
+            <div class="hidden group-hover:block absolute right-0 mt-2 w-80 bg-white border border-hairline rounded-2xl p-4 shadow-xl z-50 text-xs space-y-2 pointer-events-none">
+              <div class="flex items-center justify-between border-b border-hairline pb-2">
+                <span class="font-extrabold text-ink-900">中央氣象署 自動氣象站</span>
+                <span class="px-2 py-0.5 rounded-md bg-sage-100 text-sage-800 font-bold">代碼 C0F9U0</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-ink-700">
+                <div><span class="text-ink-400 block">經緯度座標</span><strong>24.2508°N, 120.8312°E</strong></div>
+                <div><span class="text-ink-400 block">站點海拔高度</span><strong>360 公尺 (m)</strong></div>
+              </div>
+              <p class="text-ink-500 leading-relaxed pt-1">
+                位於大甲溪河谷與摩天嶺果樹栽培帶交界，白天河谷聚熱、入夜山風下沉，為東勢高接梨與甜柿日夜溫差之核心微氣候代表站。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Pill-Shaped Segmented Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-hairline/80">
+        <nav class="inline-flex flex-wrap gap-1.5 bg-[#EFECE6] p-1 rounded-full border border-hairline" aria-label="功能模組切換">
+          <button onclick="switchSection('all')" id="nav-all" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage-700 text-white shadow-xs transition cursor-pointer">
+            總覽儀表板
+          </button>
+          <button onclick="switchSection('climate')" id="nav-climate" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer">
+            50年氣候變遷與日夜溫差
+          </button>
+          <button onclick="switchSection('presentation')" id="nav-presentation" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer">
+            成發報告：東勢氣候趨勢 AI 解析
+          </button>
+          <button onclick="switchSection('journal')" id="nav-journal" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer">
+            AI 智慧巡園日誌 (<span id="navLogCount">10</span>)
+          </button>
+        </nav>
+
+        <div class="hidden xl:flex items-center gap-2 text-xs text-ink-500 font-medium">
+          <span class="w-2 h-2 rounded-full bg-sage-600"></span>
+          <span>長期氣候序列：1976–2026（共 51 年完整觀測校準資料）</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                                  -->
+  <!-- ======================================================================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- 1. TOP KPI SUMMARY ROW (4 Symmetrical Metric Cards) -->
+    <section aria-label="核心微氣候與農情指標" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1 -->
+      <div class="hairline-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-ink-500 tracking-wide">東勢站當季微氣候</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-persimmon-50 text-persimmon-700 border border-persimmon-200">
+            C0F9U0 即時常模
+          </span>
+        </div>
+        <div class="my-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-ink-900 tracking-tight">11.2°C</span>
+            <span class="text-xs font-bold text-persimmon-600">今日日夜溫差</span>
+          </div>
+          <div class="flex items-center gap-3 mt-1.5 text-xs font-semibold text-ink-700">
+            <span>最高 <strong class="text-persimmon-700">27.4°C</strong></span>
+            <span class="text-ink-400">·</span>
+            <span>最低 <strong class="text-sage-700">16.2°C</strong></span>
+          </div>
+        </div>
+        <div class="pt-2.5 border-t border-hairline flex items-center justify-between text-xs">
+          <span class="font-bold text-sage-700">✓ 利於果實糖度累積</span>
+          <span class="text-ink-400">相對濕度 68%</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="hairline-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-ink-500 tracking-wide">50年長期暖化趨勢</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
+            1976–2026
+          </span>
+        </div>
+        <div class="my-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-red-600 tracking-tight">+1.42°C</span>
+            <span class="text-xs font-bold text-ink-500">年均溫累積升幅</span>
+          </div>
+          <p class="text-xs font-medium text-ink-700 mt-1.5">
+            由 21.8°C 攀升至 23.2°C，年際震盪幅度擴大 <strong class="text-ink-900">1.8 倍</strong>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-hairline flex items-center justify-between text-xs">
+          <span class="font-bold text-ink-700">2015年後幾乎年年破基準</span>
+          <span class="text-red-600 font-bold">↑ 加速暖化</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="hairline-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-ink-500 tracking-wide">關鍵果樹物候指標</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-50 text-sage-800 border border-sage-200">
+            梨・柿栽培關鍵
+          </span>
+        </div>
+        <div class="my-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-sage-700 tracking-tight">9.4°C</span>
+            <span class="text-xs font-bold text-ink-500">秋季日夜溫差 (門檻 8.5°C)</span>
+          </div>
+          <p class="text-xs font-medium text-ink-700 mt-1.5">
+            冬季 &lt;10°C 冷溫時數較 30 年前減少 <strong class="text-persimmon-700">34%</strong>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-hairline flex items-center justify-between text-xs">
+          <span class="font-bold text-ink-700">高接梨休眠與轉色挑戰</span>
+          <span class="text-sage-700 font-bold">精準管理</span>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="hairline-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-ink-500 tracking-wide">AI 巡園日誌累積</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800">
+            微氣候農事庫
+          </span>
+        </div>
+        <div class="my-3">
+          <div class="flex items-baseline gap-2">
+            <span id="kpiLogCount" class="text-3xl font-extrabold text-ink-900 tracking-tight">10 筆</span>
+            <span class="text-xs font-bold text-sage-700">跨季節實務紀錄</span>
+          </div>
+          <p class="text-xs font-medium text-ink-700 mt-1.5">
+            涵蓋東勢中嵙里、摩天嶺、石角里三大果樹產區
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-hairline flex items-center justify-between text-xs">
+          <span class="font-bold text-ink-700">高接梨 · 甜柿 · 茂谷柑</span>
+          <button onclick="switchSection('journal')" class="text-persimmon-600 hover:underline font-bold cursor-pointer">
+            前往生成 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. 50-YEAR CLIMATE CHANGE VISUALIZATION MODULE (1976–2026)            -->
+    <!-- ===================================================================== -->
+    <section id="section-climate" class="space-y-6">
+      
+      <!-- Module Header & Interactive Segmented Controls -->
+      <div class="hairline-card rounded-3xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-hairline pb-5">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sage-700 uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-sage-700"></span>
+              <span>LONG-TERM CLIMATOLOGY · 東勢站 (C0F9U0) 1976–2026</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-ink-900 tracking-tight">
+              東勢地區 50 年氣溫變遷與劇烈震盪觀測圖譜
+            </h2>
+            <p class="text-xs sm:text-sm text-ink-500 max-w-3xl">
+              採用<strong>「Y 軸拉長精細刻度模式（0.2°C 格線）」</strong>放大呈現年均溫起伏，清楚對比 1976 年至今 +1.42°C 的長期升溫斜率與近年大起大落的氣候震盪。
+            </p>
+          </div>
+
+          <!-- Controls: Period Selector + Stretched Precision Scale Toggle -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Time Range Segmented Pill -->
+            <div class="inline-flex rounded-full bg-[#F3F1EC] p-1 border border-hairline">
+              <button onclick="setChartPeriod(51)" id="btn-period-51" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sage-700 text-white shadow-xs transition cursor-pointer">
+                50年完整序列 (1976–2026)
+              </button>
+              <button onclick="setChartPeriod(31)" id="btn-period-31" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer">
+                近30年變遷 (1996–2026)
+              </button>
+              <button onclick="setChartPeriod(11)" id="btn-period-11" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer">
+                近10年劇烈波動 (2016–2026)
+              </button>
+            </div>
+
+            <!-- Stretched Y-Axis Precision Toggle -->
+            <button onclick="togglePrecisionScale()" id="btn-precision-toggle" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-persimmon-600 text-white hover:bg-persimmon-700 shadow-xs transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M21 3L3 21M16 3h5v5M8 21H3v-5" />
+              </svg>
+              <span id="precision-label">拉長精細刻度模式：0.2°C 格線 (已開啟)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overlay Layer Toggles for Chart 1 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-canvas px-4 py-2.5 rounded-2xl border border-hairline text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-ink-500">圖層檢視切換：</span>
+            <button onclick="setMainChartLayer('mean')" id="layer-mean" class="px-3 py-1 rounded-full font-bold bg-ink-900 text-white transition cursor-pointer">
+              年均溫 + 5年移動平均 + 暖化趨勢線 (0.2°C 精細拉長)
+            </button>
+            <button onclick="setMainChartLayer('extremes')" id="layer-extremes" class="px-3 py-1 rounded-full font-bold bg-white text-ink-700 border border-hairline hover:bg-sage-50 transition cursor-pointer">
+              疊加歷年極端高溫熱浪 / 極端低溫寒流振幅
+            </button>
+          </div>
+          <div class="text-ink-500 font-medium">
+            💡 提示：滑鼠移至任一年份節點可檢視當年東勢農情災損與氣候事件
+          </div>
+        </div>
+
+        <!-- Tall Stretched-Scale Main Canvas (Height 560px) -->
+        <div class="relative w-full h-[480px] sm:h-[560px]">
+          <canvas id="mainClimateChart"></canvas>
+        </div>
+
+        <!-- Three-Stage Historical Callout Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2 text-xs">
+          <div class="p-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/80">
+            <div class="font-extrabold text-sage-900">① 1976–1997 穩定冷涼基準期</div>
+            <p class="text-ink-700 mt-1 leading-relaxed">
+              年均溫穩定落於 <strong>21.5°C–22.1°C</strong>，冬季冷溫累積充足，東勢高接梨與橫山梨花期整齊、作息規律。
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-persimmon-50/70 border border-persimmon-200/80">
+            <div class="font-extrabold text-persimmon-700">② 1998–2015 階梯式躍升過渡期</div>
+            <p class="text-ink-700 mt-1 leading-relaxed">
+              1998 強聖嬰年後均溫整體上移一階，秋季「暖夜」頻率增加，部分年份日夜溫差開始出現明顯波動。
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-red-50/70 border border-red-200/80">
+            <div class="font-extrabold text-red-800">③ 2016–2026 鋸齒狀劇烈震盪期</div>
+            <p class="text-ink-700 mt-1 leading-relaxed">
+              幾乎年年高於歷史基準線，且極端事件交錯（2016 霸王寒流低探 3.8°C、2020 百年大旱、2024–2026 連續暖冬高溫）。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Charts Row: Left (DTR & Chilling Hours) + Right (Monthly Phenology Microclimate Band) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: Dual-Axis Autumn DTR & Winter Chilling Hours -->
+        <div class="lg:col-span-7 hairline-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-persimmon-50 text-persimmon-700 border border-persimmon-200">
+                果樹生理關鍵雙指標
+              </span>
+              <span class="text-xs font-bold text-ink-400">1976–2026 逐年對照</span>
+            </div>
+            <h3 class="text-lg font-black text-ink-900 mt-2">
+              秋季日夜溫差 (DTR) 與冬季低溫累積時數 (&lt;10°C)
+            </h3>
+            <p class="text-xs text-ink-500 mt-1 leading-relaxed">
+              <strong class="text-persimmon-700">琥珀長條</strong>為甜柿／柑橘轉色期日夜溫差（綠虛線 <strong>8.5°C</strong> 為高糖度門檻）；<strong class="text-sage-700">深綠折線</strong>為高接梨母樹打破休眠所需冬季低溫時數。
+            </p>
+          </div>
+
+          <div class="relative w-full h-[380px] sm:h-[420px] my-4">
+            <canvas id="dtrChillingChart"></canvas>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-canvas border border-hairline text-xs text-ink-700 leading-relaxed">
+            <strong class="text-ink-900">🔍 數據揭示的栽培警訊：</strong>
+            近年秋季日夜溫差呈現<strong>「一年極高（&gt;9.5°C）、一年驟降（&lt;8.0°C）」的鋸齒跳動</strong>，同時冬季冷溫時數已從早期 410+ 小時下滑至 260–280 小時區間，單靠傳統農民曆經驗已難以應對。
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: 1–12 Month Microclimate Band & Dongshi Crop Phenology -->
+        <div class="lg:col-span-5 hairline-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-50 text-sage-800 border border-sage-200">
+                東勢站月際微氣候帶
+              </span>
+              <span class="text-xs font-bold text-ink-400">1–12月常模</span>
+            </div>
+            <h3 class="text-lg font-black text-ink-900 mt-2">
+              東勢站月均高／低溫帶狀圖與農事關鍵期
+            </h3>
+            <p class="text-xs text-ink-500 mt-1">
+              陰影帶寬度即代表該月份平均日夜溫差，對照東勢三大經濟果樹年度農事節奏。
+            </p>
+          </div>
+
+          <div class="relative w-full h-[320px] sm:h-[340px] my-3">
+            <canvas id="monthlyPhenologyChart"></canvas>
+          </div>
+
+          <!-- Phenology Key Milestones -->
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-sage-50 border border-sage-200/80 flex items-center justify-between">
+              <span class="font-extrabold text-sage-900">1–2月 · 高接梨嫁接催芽期</span>
+              <span class="text-sage-700 font-semibold">溫差 9.5°C+ · 嚴防二月倒春寒</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-red-50/80 border border-red-200/80 flex items-center justify-between">
+              <span class="font-extrabold text-red-900">6–8月 · 梨採收 / 甜柿套袋期</span>
+              <span class="text-red-700 font-semibold">高溫破 34°C · 防日燒與紅蜘蛛</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-persimmon-50 border border-persimmon-200/80 flex items-center justify-between">
+              <span class="font-extrabold text-persimmon-800">9–11月 · 甜柿轉色 / 茂谷增糖</span>
+              <span class="text-persimmon-700 font-semibold">夜溫下降速度決定果實甜度</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PRESENTATION-READY AI CLIMATE TREND ANALYSIS SECTION               -->
+    <!-- ===================================================================== -->
+    <section id="section-presentation" class="space-y-6">
+      <div class="hairline-card rounded-3xl p-6 sm:p-8 space-y-6">
+        
+        <!-- Header & 1-Click Speech Cue Card Toggle -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-hairline pb-5">
+          <div class="space-y-1.5 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-extrabold">
+              <span>成發簡報核心論述 · AI 氣候變遷深度解析</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-ink-900 tracking-tight">
+              透過「東勢果園日誌」，我們在東勢地區明確觀察到哪四大氣候變遷趨勢？
+            </h2>
+            <p class="text-xs sm:text-sm text-ink-500">
+              整合中央氣象署東勢站（C0F9U0）50 年長期數據與農藝知識庫，將抽象的氣候變遷轉化為東勢果農看得懂、用得上的管理策略。
+            </p>
+          </div>
+
+          <button onclick="toggleSpeechCueCard()" id="btn-speech-cue" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-sage-700 hover:bg-sage-800 text-white shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+            </svg>
+            <span id="speech-cue-label">開啟成發口頭發表重點提示卡</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Live Presentation Speech Cue Card -->
+        <div id="speechCueDrawer" class="hidden bg-sage-900 text-white rounded-2xl p-5 sm:p-6 space-y-3 border border-sage-700">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-persimmon-200">🎤 成發 90 秒口頭發表逐字重點提示</span>
+            <button onclick="toggleSpeechCueCard()" class="text-xs text-sage-200 hover:text-white font-bold cursor-pointer">收合 ✕</button>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-sage-50">
+            「各位老師與東勢的農友夥伴大家好！透過我們建置的『東勢果園日誌』回溯中央氣象署<strong>東勢站（C0F9U0）長達 50 年（1976–2026）</strong>的氣象資料，我們明確觀察到東勢正面臨四個影響果樹收成的關鍵趨勢：<br/>
+            第一，<strong>年均溫階梯式上升了 1.42°C</strong>，而且 2015 年之後幾乎年年都比過去基準線熱；<br/>
+            第二，氣溫不是平穩變暖，而是<strong>鋸齒狀劇烈震盪</strong>，前一年暖冬、隔年二月卻來倒春寒，讓高接梨花芽凍傷或開花不齊；<br/>
+            第三，<strong>秋季暖夜變多，使日夜溫差（DTR）波動加劇</strong>，低海拔甜柿轉色變慢，凸顯摩天嶺高海拔日夜溫差的珍貴；<br/>
+            第四，<strong>冬季低溫時數縮水 34%，夏季 35°C 以上高溫日數暴增近 6 倍</strong>。因此我們設計了結合微氣候預警的 AI 巡園日誌，幫助農友從『看老經驗』升級為『精準數據栽培』！」
+          </p>
+        </div>
+
+        <!-- 4 Symmetrical Insight Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Trend 1 -->
+          <div class="rounded-2xl p-5 bg-canvas border border-hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800">趨勢一 · 長期暖化</span>
+              <span class="text-xs font-black text-red-600">+1.42°C / 50年</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-ink-900">
+              長期年均溫階梯式上升（+1.42°C），且 2015 年後幾乎年年高於歷史基準線
+            </h3>
+            <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+              東勢站 1976–1995 年平均氣溫為 <strong>21.8°C</strong>，2016–2026 年已躍升至 <strong>23.2°C</strong>。最近 11 個觀測年中，有 10 年均溫突破 22.9°C，顯示大甲溪河谷盆地暖化趨勢已成不可逆的新常態。
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-hairline text-xs text-ink-700">
+              <strong class="text-sage-700">🌱 農藝應對：</strong>果樹生理時鐘提早，病蟲害越冬存活率升高，須提前啟動清園與春季預防性防治。
+            </div>
+          </div>
+
+          <!-- Trend 2 -->
+          <div class="rounded-2xl p-5 bg-canvas border border-hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-persimmon-100 text-persimmon-800">趨勢二 · 劇烈震盪</span>
+              <span class="text-xs font-black text-persimmon-700">單日溫差驟變可達 14°C+</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-ink-900">
+              年際氣溫「鋸齒狀劇烈震盪」，前一年暖冬、隔年二月卻遭遇倒春寒
+            </h3>
+            <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+              氣候變異度擴大 1.8 倍！如 2016 霸王寒流（低探 3.8°C）、2019 極端暖冬、2025–2026 二月倒春寒交錯發生。春季常前一日 25°C、隔日輻射冷卻急降至 9°C 左右。
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-hairline text-xs text-ink-700">
+              <strong class="text-sage-700">🍐 農藝應對：</strong>倒春寒易致高接梨花苞凍傷與授粉不良，須透過 APP 寒流預警提前灌水保溫及噴施硼鈣抗寒。
+            </div>
+          </div>
+
+          <!-- Trend 3 -->
+          <div class="rounded-2xl p-5 bg-canvas border border-hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">趨勢三 · 日夜溫差波動</span>
+              <span class="text-xs font-black text-amber-700">秋季溫差 7.6°C～9.8°C 跳動</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-ink-900">
+              秋季「暖夜效應」使日夜溫差（DTR）波動加劇，高海拔摩天嶺優勢更顯著
+            </h3>
+            <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+              甜柿與茂谷柑轉色期需 <strong>≥8.5°C 日夜溫差</strong>以累積糖度。近年「秋老虎暖夜」增多（如 2023、2024 秋季溫差僅 7.9°C–8.2°C），低海拔果園轉色延遲；反觀海拔 500m 以上摩天嶺仍能維持夜涼優勢。
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-hairline text-xs text-ink-700">
+              <strong class="text-sage-700">🍅 農藝應對：</strong>暖夜年份適時修剪內膛枝促進通風散熱，搭配磷酸一鉀葉面肥輔助花青素轉色。
+            </div>
+          </div>
+
+          <!-- Trend 4 -->
+          <div class="rounded-2xl p-5 bg-canvas border border-hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sage-100 text-sage-800">趨勢四 · 冷溫縮水與熱浪</span>
+              <span class="text-xs font-black text-sage-800">冷溫 -34% · 高溫日 6 倍</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-ink-900">
+              冬季低溫累積時數縮水 34%＋夏季 35°C 以上高溫日數倍增
+            </h3>
+            <p class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+              東勢站冬季 &lt;10°C 低溫時數由 1980 年代的 410+ 小時降至近年約 270 小時；同時夏季 ≥35°C 酷熱日數從每年 4 天暴增至 24 天，果實日燒與葉蟎（紅蜘蛛）危害大幅升溫。
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-hairline text-xs text-ink-700">
+              <strong class="text-sage-700">☀️ 農藝應對：</strong>推廣果園草生栽培（可降地表溫 4°C）、高透氣雙層防曬套袋與樹冠微噴霧降溫系統。
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean 3-Era Comparison Table -->
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-canvas text-ink-700 border-y border-hairline">
+                <th class="py-3 px-4 font-extrabold">東勢站 (C0F9U0) 關鍵指標</th>
+                <th class="py-3 px-4 font-bold">1976–1995 早期基準</th>
+                <th class="py-3 px-4 font-bold">1996–2015 過渡升溫期</th>
+                <th class="py-3 px-4 font-extrabold text-persimmon-700">2016–2026 劇烈變遷期</th>
+                <th class="py-3 px-4 font-bold">東勢果園實務影響</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline text-ink-700">
+              <tr class="hover:bg-canvas/60">
+                <td class="py-3 px-4 font-bold text-ink-900">年平均氣溫</td>
+                <td class="py-3 px-4">21.8°C</td>
+                <td class="py-3 px-4">22.5°C (+0.7°C)</td>
+                <td class="py-3 px-4 font-extrabold text-red-600">23.2°C (+1.42°C)</td>
+                <td class="py-3 px-4">生長期提前，越冬蟲害基數增加</td>
+              </tr>
+              <tr class="hover:bg-canvas/60">
+                <td class="py-3 px-4 font-bold text-ink-900">冬季冷溫時數 (&lt;10°C)</td>
+                <td class="py-3 px-4">405 小時</td>
+                <td class="py-3 px-4">348 小時</td>
+                <td class="py-3 px-4 font-extrabold text-sage-800">272 小時 (-34%)</td>
+                <td class="py-3 px-4">高接梨母樹休眠較淺，需精準控管梨穗冷藏</td>
+              </tr>
+              <tr class="hover:bg-canvas/60">
+                <td class="py-3 px-4 font-bold text-ink-900">秋季日夜溫差 (9–11月)</td>
+                <td class="py-3 px-4">均 9.2°C (極穩定)</td>
+                <td class="py-3 px-4">均 8.8°C</td>
+                <td class="py-3 px-4 font-extrabold text-persimmon-700">均 8.7°C (7.6~9.8°C劇烈跳動)</td>
+                <td class="py-3 px-4">暖夜年份甜柿轉色延遲，需加強通風與鉀肥</td>
+              </tr>
+              <tr class="hover:bg-canvas/60">
+                <td class="py-3 px-4 font-bold text-ink-900">夏季極端高溫日 (≥35°C)</td>
+                <td class="py-3 px-4">4.2 天/年</td>
+                <td class="py-3 px-4">12.8 天/年</td>
+                <td class="py-3 px-4 font-extrabold text-red-600">24.3 天/年 (增近 6 倍)</td>
+                <td class="py-3 px-4">梨與甜柿日燒風險激增，草生栽培成標配</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. AI-GENERATED ORCHARD PATROL JOURNAL ("AI 智慧巡園日誌")             -->
+    <!-- ===================================================================== -->
+    <section id="section-journal" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left 4 Cols: Interactive AI Patrol Record Generator Drawer/Panel -->
+        <div class="lg:col-span-4 hairline-card rounded-3xl p-5 sm:p-6 lg:sticky lg:top-24 space-y-4">
+          <div class="flex items-center justify-between border-b border-hairline pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sage-700 text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base font-black text-ink-900">AI 模擬生成新巡園紀錄</h3>
+                <p class="text-[11px] text-ink-500 font-medium">對照東勢站 (C0F9U0) 微氣候常模即時診斷</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="patrolGeneratorForm" onsubmit="handleGeneratePatrolLog(event)" class="space-y-3.5 text-xs sm:text-sm">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-ink-700 mb-1">巡園日期</label>
+                <input type="date" id="inputDate" required class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline focus:outline-none focus:border-sage-700 font-semibold text-ink-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-700 mb-1">東勢栽培產區</label>
+                <select id="inputZone" class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-hairline focus:outline-none focus:border-sage-700 font-semibold text-ink-900">
+                  <option value="東勢中嵙里 (380m)">東勢中嵙里 (380m)</option>
+                  <option value="東勢摩天嶺 (680m)">東勢摩天嶺 (680m)</option>
+                  <option value="東勢石角里 (420m)">東勢石角里 (420m)</option>
+                  <option value="東勢軟埤坑 (510m)">東勢軟埤坑 (510m)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink-700 mb-1">果樹種類與品種</label>
+              <select id="inputCrop" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline focus:outline-none focus:border-sage-700 font-bold text-ink-900">
+                <option value="高接梨 · 新興梨／豐水梨">高接梨 · 新興梨／豐水梨</option>
+                <option value="甜柿 · 富有／次郎">甜柿 · 富有／次郎</option>
+                <option value="茂谷柑 · 精品柑橘">茂谷柑 · 精品柑橘</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink-700 mb-1">快速套用東勢典型氣候情境</label>
+              <select id="inputScenario" onchange="applyWeatherScenario()" class="w-full px-3 py-2 rounded-xl bg-sage-50 border border-sage-200 focus:outline-none focus:border-sage-700 font-bold text-sage-900">
+                <option value="autumn_ideal">🍂 秋季晴朗大溫差（夜涼 16.5°C · 利於轉色增糖）</option>
+                <option value="autumn_warm_night">🌡️ 秋老虎暖夜警報（夜溫 24.5°C · 溫差縮小）</option>
+                <option value="spring_cold_snap">❄️ 二月倒春寒驟降（單日溫差 14.2°C · 花苞防寒）</option>
+                <option value="summer_heatwave">☀️ 夏季 36°C+ 極端熱浪（防日燒與葉蟎爆發）</option>
+                <option value="winter_warm">🌱 暖冬低溫時數不足（高接梨嫁接保濕催芽）</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-ink-500 mb-1">最高溫 (°C)</label>
+                <input type="number" step="0.1" id="inputMaxT" value="28.2" required class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-extrabold text-persimmon-700 text-center" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-ink-500 mb-1">最低溫 (°C)</label>
+                <input type="number" step="0.1" id="inputMinT" value="16.5" required class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-extrabold text-sage-700 text-center" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-ink-500 mb-1">濕度 (%)</label>
+                <input type="number" id="inputHumidity" value="66" required class="w-full px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-extrabold text-ink-900 text-center" />
+              </div>
+            </div>
+
+            <!-- Live DTR Indicator Pill -->
+            <div class="p-3 rounded-2xl bg-persimmon-50/80 border border-persimmon-200 flex items-center justify-between">
+              <span class="text-xs font-bold text-ink-700">當日日夜溫差 (DTR)</span>
+              <span id="formDtrBadge" class="text-sm font-black text-persimmon-700">11.7°C · 黃金糖度溫差</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink-700 mb-1">田間巡檢補充觀察（選填）</label>
+              <input type="text" id="inputObs" placeholder="留白則由 AI 依據微氣候自動生成田間觀察..." class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline focus:outline-none focus:border-sage-700 text-xs" />
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-full bg-sage-700 hover:bg-sage-800 text-white font-extrabold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+              <span>一鍵生成 AI 巡園紀錄</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right 8 Cols: Filterable AI Patrol Feed -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="hairline-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-ink-900">AI 智慧巡園日誌檔案庫</h2>
+              <p class="text-xs text-ink-500 mt-0.5">
+                結合東勢站（C0F9U0）微氣候快照與 AI 農藝診斷，完整紀錄東勢三大果樹四季管理實務
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex rounded-full bg-[#EFECE6] p-1 border border-hairline text-xs font-bold">
+                <button onclick="setCropFilter('ALL')" id="crop-filter-ALL" class="px-3 py-1 rounded-full bg-ink-900 text-white transition cursor-pointer">全部果樹</button>
+                <button onclick="setCropFilter('高接梨')" id="crop-filter-高接梨" class="px-3 py-1 rounded-full text-ink-700 hover:text-ink-900 transition cursor-pointer">高接梨</button>
+                <button onclick="setCropFilter('甜柿')" id="crop-filter-甜柿" class="px-3 py-1 rounded-full text-ink-700 hover:text-ink-900 transition cursor-pointer">甜柿</button>
+                <button onclick="setCropFilter('茂谷柑')" id="crop-filter-茂谷柑" class="px-3 py-1 rounded-full text-ink-700 hover:text-ink-900 transition cursor-pointer">茂谷柑</button>
+              </div>
+              <button onclick="resetDefaultLogs()" title="還原預設 10 筆 AI 巡園紀錄" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold text-ink-500 hover:text-ink-900 hover:bg-canvas border border-hairline transition cursor-pointer">
+                重置範例
+              </button>
+            </div>
+          </div>
+
+          <!-- Journal Cards Feed -->
+          <div id="journalFeedContainer" class="space-y-4">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- FOOTER                                                                  -->
+  <!-- ======================================================================= -->
+  <footer class="border-t border-hairline bg-white py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-500">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-sage-700"></span>
+        <strong class="text-ink-900">東勢果園日誌 | Dongshi Orchard Journal</strong>
+        <span>· 智慧微氣候與農事助手</span>
+      </div>
+      <div>
+        基準觀測站：中央氣象署東勢站 (C0F9U0) ｜ 氣候序列：1976–2026（50年長期觀測分析）
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE TOPOGRAPHIC CROSS-SECTION MODAL (查看東勢站地形微氣候)        -->
+  <!-- ======================================================================= -->
+  <div id="stationModal" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 border border-hairline shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-hairline pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-persimmon-600 inline-block"></span>
+          <h3 class="text-lg sm:text-xl font-black text-ink-900">中央氣象署 東勢站 (C0F9U0) 地形微氣候剖面</h3>
+        </div>
+        <button onclick="toggleStationModal()" class="w-8 h-8 rounded-full bg-canvas hover:bg-hairline text-ink-700 font-bold flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <!-- Clean Korean-Agritech Style Topographic Cross-Section SVG -->
+      <div class="rounded-2xl overflow-hidden border border-hairline bg-[#F4F7F5]">
+        <svg viewBox="0 0 640 270" class="w-full h-auto block">
+          <!-- Sky subtle gradient -->
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EEF4F1" />
+              <stop offset="100%" stop-color="#FAF9F6" />
+            </linearGradient>
+            <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#234E3C" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#234E3C" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="270" fill="url(#skyGrad)" />
+
+          <!-- Elevation Grid Lines -->
+          <line x1="40" y1="60" x2="600" y2="60" stroke="#DCD8CE" stroke-dasharray="4 4" />
+          <text x="45" y="54" font-size="10" fill="#68736D" font-weight="600">海拔 800m（摩天嶺甜柿核心帶）</text>
+          <line x1="40" y1="145" x2="600" y2="145" stroke="#DCD8CE" stroke-dasharray="4 4" />
+          <text x="45" y="139" font-size="10" fill="#68736D" font-weight="600">海拔 360m（東勢河階與高接梨主要栽培帶）</text>
+
+          <!-- Mountain Terrain Profile: Dajia River Valley (Left) -> Dongshi Terrace (Center) -> Motianling Foothills (Right) -->
+          <path d="M0,220 L80,220 Q125,245 170,215 L250,152 L355,145 Q435,120 510,65 L640,30 L640,270 L0,270 Z" fill="url(#mountainGrad)" stroke="#234E3C" stroke-width="2" />
+
+          <!-- Dajia River Water -->
+          <path d="M92,226 Q125,240 158,224 L158,236 Q125,248 92,236 Z" fill="#60A5FA" opacity="0.7" />
+          <text x="86" y="256" font-size="11" font-weight="800" fill="#1D4ED8">大甲溪河谷</text>
+
+          <!-- Katabatic Night Wind Arrow (入夜山風下沉) -->
+          <path d="M520,42 Q430,85 335,126" fill="none" stroke="#2E634D" stroke-width="2" stroke-dasharray="5 4" />
+          <polygon points="335,126 344,119 346,128" fill="#2E634D" />
+          <text x="395" y="72" font-size="11" font-weight="700" fill="#234E3C">入夜山風冷空氣下沉</text>
+
+          <!-- Daytime Valley Heating Arrow -->
+          <path d="M180,195 Q215,172 255,155" fill="none" stroke="#D96B27" stroke-width="2" />
+          <text x="155" y="172" font-size="11" font-weight="700" fill="#B55318">白天河谷聚熱升溫</text>
+
+          <!-- Orchard Zone Labels -->
+          <circle cx="375" cy="138" r="5" fill="#234E3C" />
+          <text x="360" y="166" font-size="11" font-weight="700" fill="#1E2421">中嵙／石角里</text>
+          <text x="360" y="180" font-size="10" fill="#68736D">高接梨・茂谷柑</text>
+
+          <circle cx="515" cy="63" r="5" fill="#D96B27" />
+          <text x="485" y="92" font-size="11" font-weight="700" fill="#B55318">摩天嶺栽培帶</text>
+          <text x="485" y="106" font-size="10" fill="#68736D">高日夜溫差甜柿</text>
+
+          <!-- Dongshi Weather Station Marker (C0F9U0) -->
+          <g transform="translate(285, 148)">
+            <circle cx="0" cy="0" r="14" fill="#D96B27" opacity="0.22" />
+            <circle cx="0" cy="0" r="6" fill="#D96B27" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="-78" y="-56" width="176" height="44" rx="10" fill="#1E2421" />
+            <text x="-66" y="-38" font-size="11.5" font-weight="800" fill="#F4CEB0">中央氣象署 東勢站 (C0F9U0)</text>
+            <text x="-66" y="-22" font-size="10" fill="#F8F7F4">24.2508°N, 120.8312°E · 360m</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-canvas border border-hairline">
+          <div class="text-ink-400 font-bold">微氣候形成機制</div>
+          <div class="font-extrabold text-ink-900 mt-1">河谷聚熱 × 山風夜涼</div>
+          <p class="text-ink-600 mt-1 leading-relaxed">大甲溪河谷白天日照蓄熱快，傍晚雪山山脈冷空氣沿坡面下沉，創造天然日夜溫差。</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-canvas border border-hairline">
+          <div class="text-ink-400 font-bold">垂直海拔果樹帶</div>
+          <div class="font-extrabold text-ink-900 mt-1">350m ～ 850m 階梯分布</div>
+          <p class="text-ink-600 mt-1 leading-relaxed">350–550m 以高接梨與茂谷柑為主；550–850m 摩天嶺一帶為優質甜柿核心產區。</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-canvas border border-hairline">
+          <div class="text-ink-400 font-bold">長期觀測價值</div>
+          <div class="font-extrabold text-ink-900 mt-1">50 年完整氣候序列</div>
+          <p class="text-ink-600 mt-1 leading-relaxed">透過東勢站基準數據，可量化評估暖冬低溫不足與秋季暖夜對果實甜度之影響。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastNotification" class="hidden fixed bottom-6 right-6 z-50 bg-ink-900 text-white px-4 py-3 rounded-full shadow-xl border border-ink-700 text-xs sm:text-sm font-bold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-persimmon-500"></span>
+    <span id="toastText">已新增 AI 巡園紀錄</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 50-YEAR HISTORICAL CLIMATE DATASET (DONGSHI STATION C0F9U0, 1976-2026)
+    // =========================================================================
+    const DONGSHI_CLIMATE_50YR = [
+      { year: 1976, mean: 21.62, maxPeak: 34.1, minPeak: 5.4, dtr: 9.3, coldHrs: 432, event: '冷涼穩定基準年，傳統橫山梨花期整齊' },
+      { year: 1977, mean: 21.88, maxPeak: 34.6, minPeak: 5.8, dtr: 9.1, coldHrs: 410, event: '冬季低溫充足，果樹休眠完全' },
+      { year: 1978, mean: 21.70, maxPeak: 34.4, minPeak: 5.2, dtr: 9.4, coldHrs: 425, event: '秋季乾爽日夜溫差佳，柑橘糖度高' },
+      { year: 1979, mean: 21.95, maxPeak: 34.9, minPeak: 6.0, dtr: 9.0, coldHrs: 398, event: '東勢高接梨嫁接栽培技術普及起步' },
+      { year: 1980, mean: 21.78, maxPeak: 34.8, minPeak: 5.0, dtr: 9.5, coldHrs: 418, event: '秋季晴朗少雨，日夜溫差達 9.5°C' },
+      { year: 1981, mean: 21.60, maxPeak: 34.3, minPeak: 4.9, dtr: 9.2, coldHrs: 436, event: '冷冬年份，梨樹花芽分化極佳' },
+      { year: 1982, mean: 21.85, maxPeak: 34.7, minPeak: 5.6, dtr: 8.9, coldHrs: 402, event: '氣候平順，病蟲害越冬密度低' },
+      { year: 1983, mean: 21.72, maxPeak: 35.0, minPeak: 5.1, dtr: 9.1, coldHrs: 415, event: '春季梅雨充沛，幼果發育穩健' },
+      { year: 1984, mean: 21.52, maxPeak: 34.2, minPeak: 4.6, dtr: 9.4, coldHrs: 445, event: '50年最冷涼年份，冬季低溫突破 440 小時' },
+      { year: 1985, mean: 21.80, maxPeak: 34.5, minPeak: 5.5, dtr: 9.2, coldHrs: 406, event: '甜柿引進東勢摩天嶺試種成功' },
+      { year: 1986, mean: 21.68, maxPeak: 34.7, minPeak: 4.8, dtr: 9.3, coldHrs: 422, event: '冬春冷溫穩定，高接梨成活率逾九成' },
+      { year: 1987, mean: 22.08, maxPeak: 35.2, minPeak: 6.1, dtr: 8.8, coldHrs: 382, event: '聖嬰年影響，東勢年均溫首度突破 22°C' },
+      { year: 1988, mean: 21.86, maxPeak: 35.1, minPeak: 5.6, dtr: 9.1, coldHrs: 396, event: '氣溫回穩，秋季轉色期日夜溫差理想' },
+      { year: 1989, mean: 21.76, maxPeak: 34.8, minPeak: 5.3, dtr: 9.4, coldHrs: 412, event: '乾燥涼秋，摩天嶺甜柿甜度表現優異' },
+      { year: 1990, mean: 22.15, maxPeak: 35.4, minPeak: 5.9, dtr: 8.7, coldHrs: 376, event: '1990年代暖化趨勢初現端倪' },
+      { year: 1991, mean: 22.06, maxPeak: 35.5, minPeak: 5.8, dtr: 9.0, coldHrs: 385, event: '春季偏旱，坡地果園重視蓄水灌溉' },
+      { year: 1992, mean: 21.82, maxPeak: 34.7, minPeak: 5.1, dtr: 9.3, coldHrs: 405, event: '反聖嬰冷涼年，冬季低溫累積充足' },
+      { year: 1993, mean: 21.98, maxPeak: 35.3, minPeak: 5.4, dtr: 9.5, coldHrs: 392, event: '秋季乾旱日夜溫差大，果實糖度極高' },
+      { year: 1994, mean: 22.26, maxPeak: 35.7, minPeak: 6.3, dtr: 8.6, coldHrs: 362, event: '秋季夜溫偏高，低海拔甜柿轉色略慢' },
+      { year: 1995, mean: 21.92, maxPeak: 35.0, minPeak: 5.2, dtr: 9.1, coldHrs: 395, event: '氣候溫和，高接梨產量與品質穩定' },
+      { year: 1996, mean: 22.02, maxPeak: 35.4, minPeak: 5.0, dtr: 9.0, coldHrs: 388, event: '賀伯颱風強降雨，考驗坡地果園排水' },
+      { year: 1997, mean: 22.22, maxPeak: 35.3, minPeak: 5.9, dtr: 8.8, coldHrs: 370, event: '強聖嬰年啟動，秋冬氣溫明顯偏暖' },
+      { year: 1998, mean: 22.78, maxPeak: 36.2, minPeak: 6.8, dtr: 7.9, coldHrs: 312, event: '【關鍵轉折】超級聖嬰年均溫暴升至22.78°C，暖冬致高接梨花芽異常' },
+      { year: 1999, mean: 22.28, maxPeak: 35.6, minPeak: 5.7, dtr: 8.9, coldHrs: 365, event: '921災後東勢果園重建與微氣候觀測起步' },
+      { year: 2000, mean: 22.42, maxPeak: 35.8, minPeak: 6.1, dtr: 8.7, coldHrs: 354, event: '千禧年後氣溫階梯式上移一階' },
+      { year: 2001, mean: 22.48, maxPeak: 36.0, minPeak: 6.0, dtr: 8.5, coldHrs: 345, event: '颱風豪雨頻繁，果園草生栽培受推廣' },
+      { year: 2002, mean: 22.68, maxPeak: 36.4, minPeak: 6.5, dtr: 8.2, coldHrs: 325, event: '春季嚴重乾旱，高接梨幼果期需輪灌' },
+      { year: 2003, mean: 22.52, maxPeak: 36.3, minPeak: 5.8, dtr: 9.2, coldHrs: 350, event: '夏季高溫破 36°C，甜柿果實日燒受關注' },
+      { year: 2004, mean: 22.30, maxPeak: 35.9, minPeak: 5.4, dtr: 9.4, coldHrs: 366, event: '七二水災重創大甲溪沿岸，坡地水保受重視' },
+      { year: 2005, mean: 22.18, maxPeak: 35.7, minPeak: 4.5, dtr: 9.1, coldHrs: 380, event: '3月罕見寒流三月雪，高接梨遭遇嚴重倒春寒' },
+      { year: 2006, mean: 22.72, maxPeak: 36.1, minPeak: 6.4, dtr: 8.0, coldHrs: 320, event: '暖秋明顯，夜間低溫偏高致溫差縮至 8.0°C' },
+      { year: 2007, mean: 22.58, maxPeak: 36.3, minPeak: 6.1, dtr: 8.6, coldHrs: 336, event: '夏季高溫日數增加，雙層防曬套袋普及' },
+      { year: 2008, mean: 22.32, maxPeak: 35.8, minPeak: 5.3, dtr: 9.0, coldHrs: 360, event: '年初冷氣團持續久，有利梨樹低溫累積' },
+      { year: 2009, mean: 22.62, maxPeak: 36.2, minPeak: 5.9, dtr: 9.3, coldHrs: 340, event: '秋季乾燥少雨，日夜溫差達 9.3°C' },
+      { year: 2010, mean: 22.48, maxPeak: 36.0, minPeak: 5.5, dtr: 8.8, coldHrs: 350, event: '年際震盪加劇，農民彈性調整嫁接批次' },
+      { year: 2011, mean: 22.22, maxPeak: 35.9, minPeak: 4.9, dtr: 9.1, coldHrs: 375, event: '反聖嬰年偏冷，冬季低溫累積充足' },
+      { year: 2012, mean: 22.54, maxPeak: 36.4, minPeak: 5.7, dtr: 8.7, coldHrs: 345, event: '6月豪雨接續夏季高溫，炭疽病防治難度升' },
+      { year: 2013, mean: 22.64, maxPeak: 36.5, minPeak: 5.8, dtr: 9.2, coldHrs: 335, event: '秋季早晚涼爽，東勢甜柿色澤紅潤' },
+      { year: 2014, mean: 22.74, maxPeak: 36.7, minPeak: 5.6, dtr: 9.6, coldHrs: 330, event: '秋旱使日夜溫差高達 9.6°C，甜度極佳' },
+      { year: 2015, mean: 22.94, maxPeak: 36.8, minPeak: 6.3, dtr: 8.1, coldHrs: 305, event: '強聖嬰暖秋，部分甜柿軟熟速度加快' },
+      { year: 2016, mean: 23.02, maxPeak: 36.9, minPeak: 3.8, dtr: 7.6, coldHrs: 315, event: '【極端震盪】1月霸王寒流低探3.8°C重創梨花；秋季卻異常暖夜溫差僅7.6°C' },
+      { year: 2017, mean: 23.14, maxPeak: 37.1, minPeak: 6.7, dtr: 7.8, coldHrs: 275, event: '暖冬明顯，低溫時數首度跌破 280 小時' },
+      { year: 2018, mean: 22.92, maxPeak: 36.8, minPeak: 5.4, dtr: 9.5, coldHrs: 310, event: '2月倒春寒與秋季大溫差並存，高低溫落差大' },
+      { year: 2019, mean: 23.22, maxPeak: 37.0, minPeak: 6.9, dtr: 8.4, coldHrs: 265, event: '極端暖冬致高接梨開花不整、產量波動' },
+      { year: 2020, mean: 23.42, maxPeak: 37.5, minPeak: 6.6, dtr: 9.8, coldHrs: 260, event: '全年無颱風侵台且高溫破37.5°C，百年大旱使秋溫差達9.8°C' },
+      { year: 2021, mean: 23.10, maxPeak: 37.3, minPeak: 4.7, dtr: 9.1, coldHrs: 295, event: '上半年乾旱高接梨果粒偏小但糖度高度集中' },
+      { year: 2022, mean: 22.95, maxPeak: 36.9, minPeak: 5.5, dtr: 8.9, coldHrs: 300, event: '春季連續陰雨影響授粉，秋季溫差回穩' },
+      { year: 2023, mean: 23.34, maxPeak: 37.4, minPeak: 6.2, dtr: 8.2, coldHrs: 275, event: '11月仍現30°C高溫，低海拔甜柿轉色延後' },
+      { year: 2024, mean: 23.52, maxPeak: 37.8, minPeak: 6.4, dtr: 7.9, coldHrs: 255, event: '歷史最暖年之一，夏季熱浪破紀錄，微噴霧降溫成關鍵' },
+      { year: 2025, mean: 23.24, maxPeak: 37.2, minPeak: 5.1, dtr: 9.4, coldHrs: 285, event: '二月倒春寒與秋季大溫差交替，鋸齒震盪顯著' },
+      { year: 2026, mean: 23.40, maxPeak: 37.6, minPeak: 5.8, dtr: 9.2, coldHrs: 268, event: '最新觀測年：暖化延續，AI微氣候日誌成東勢智慧農務標配' }
+    ];
+
+    const BASELINE_MEAN = 21.82; // 1976-1990 average
+
+    // =========================================================================
+    // 2. CHART RENDERING & INTERACTIVE CONTROLS
+    // =========================================================================
+    let chartPeriodCount = 51;     // 51 (1976-2026), 31 (1996-2026), 11 (2016-2026)
+    let isPrecisionStretched = true; // Default ON: 0.2°C fine gridlines
+    let mainLayerMode = 'mean';    // 'mean' or 'extremes'
+
+    let mainChartInstance = null;
+    let dtrChartInstance = null;
+    let monthlyChartInstance = null;
+
+    function getSlicedClimateData() {
+      return DONGSHI_CLIMATE_50YR.slice(-chartPeriodCount);
+    }
+
+    function computeMovingAverage(arr, windowSize = 5) {
+      return arr.map((_, idx) => {
+        const start = Math.max(0, idx - windowSize + 1);
+        const subset = arr.slice(start, idx + 1);
+        const avg = subset.reduce((a, b) => a + b, 0) / subset.length;
+        return Number(avg.toFixed(2));
+      });
+    }
+
+    function computeLinearRegression(arr) {
+      const n = arr.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += i;
+        sumY += arr[i];
+        sumXY += i * arr[i];
+        sumXX += i * i;
+      }
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+      return arr.map((_, i) => Number((slope * i + intercept).toFixed(2)));
+    }
+
+    function renderMainClimateChart() {
+      const ctx = document.getElementById('mainClimateChart').getContext('2d');
+      const data = getSlicedClimateData();
+      const labels = data.map(d => d.year);
+
+      if (mainChartInstance) mainChartInstance.destroy();
+
+      let datasets = [];
+      let yMin, yMax, stepSize;
+
+      if (mainLayerMode === 'mean') {
+        const means = data.map(d => d.mean);
+        const movingAvg = computeMovingAverage(means, 5);
+        const linearTrend = computeLinearRegression(means);
+
+        if (isPrecisionStretched) {
+          yMin = 21.2;
+          yMax = 24.0;
+          stepSize = 0.2; // Stretched 0.2°C precision gridlines
+        } else {
+          yMin = 19.0;
+          yMax = 26.0;
+          stepSize = 1.0;
+        }
+
+        datasets = [
+          {
+            label: '東勢站年均溫 (°C)',
+            data: means,
+            borderColor: '#234E3C',
+            backgroundColor: 'rgba(35, 78, 60, 0.08)',
+            borderWidth: 2.8,
+            pointRadius: chartPeriodCount <= 11 ? 6 : 4,
+            pointHoverRadius: 8,
+            pointBackgroundColor: data.map(d => d.mean >= 23.0 ? '#D96B27' : '#234E3C'),
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 1.5,
+            fill: true,
+            tension: 0.22
+          },
+          {
+            label: '5年滑動平均線 (平滑年代際變化)',
+            data: movingAvg,
+            borderColor: '#D96B27',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            fill: false,
+            tension: 0.35
+          },
+          {
+            label: '50年線性暖化趨勢線 (+1.42°C)',
+            data: linearTrend,
+            borderColor: '#DC2626',
+            borderWidth: 2,
+            borderDash: [7, 5],
+            pointRadius: 0,
+            fill: false,
+            tension: 0
+          },
+          {
+            label: '1976–1990 早期氣候基準線 (21.82°C)',
+            data: data.map(() => BASELINE_MEAN),
+            borderColor: '#939E98',
+            borderWidth: 1.5,
+            borderDash: [3, 4],
+            pointRadius: 0,
+            fill: false
+          }
+        ];
+      } else {
+        // Extremes Overlay Mode: Annual Peak Max vs Annual Extreme Min
+        yMin = 2;
+        yMax = 40;
+        stepSize = isPrecisionStretched ? 2 : 5;
+
+        datasets = [
+          {
+            label: '當年極端最高溫熱浪 (°C)',
+            data: data.map(d => d.maxPeak),
+            borderColor: '#D96B27',
+            backgroundColor: 'rgba(217, 107, 39, 0.08)',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: '#D96B27',
+            tension: 0.2
+          },
+          {
+            label: '當年極端最低溫寒流 (°C)',
+            data: data.map(d => d.minPeak),
+            borderColor: '#2E634D',
+            backgroundColor: 'rgba(46, 99, 77, 0.08)',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: '#2E634D',
+            tension: 0.2
+          }
+        ];
+      }
+
+      mainChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 12, weight: '700' },
+                color: '#1E2421',
+                usePointStyle: true,
+                padding: 16
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(30, 36, 33, 0.96)',
+              titleFont: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 13, weight: '800' },
+              bodyFont: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 12 },
+              padding: 13,
+              cornerRadius: 12,
+              callbacks: {
+                title: (items) => `中央氣象署 東勢站 (C0F9U0) · ${items[0].label} 年`,
+                afterBody: (items) => {
+                  const rec = data[items[0].dataIndex];
+                  const anomaly = (rec.mean - BASELINE_MEAN).toFixed(2);
+                  const sign = anomaly >= 0 ? '+' : '';
+                  return [
+                    `─────────────────────────`,
+                    `距平值 (vs 1976-1990)：${sign}${anomaly}°C`,
+                    `極端高溫：${rec.maxPeak}°C ｜ 極端低溫：${rec.minPeak}°C`,
+                    `秋季日夜溫差：${rec.dtr}°C ｜ 冬季冷溫：${rec.coldHrs} hr`,
+                    `農情記事：${rec.event}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(234, 231, 225, 0.7)' },
+              ticks: {
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' },
+                color: '#68736D',
+                maxRotation: 45
+              }
+            },
+            y: {
+              min: yMin,
+              max: yMax,
+              ticks: {
+                stepSize: stepSize,
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11.5, weight: '700' },
+                color: '#1E2421',
+                callback: (v) => v.toFixed(mainLayerMode === 'mean' && isPrecisionStretched ? 1 : 0) + '°C'
+              },
+              grid: {
+                color: (ctx) => Number.isInteger(ctx.tick.value) ? 'rgba(30, 36, 33, 0.18)' : 'rgba(234, 231, 225, 0.85)',
+                lineWidth: (ctx) => Number.isInteger(ctx.tick.value) ? 1.4 : 1
+              },
+              title: {
+                display: true,
+                text: isPrecisionStretched ? '東勢站氣溫刻度（拉長精細 0.2°C 格線）' : '氣溫 (°C)',
+                color: '#3D4742',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 12, weight: '700' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDtrChillingChart() {
+      const ctx = document.getElementById('dtrChillingChart').getContext('2d');
+      const data = getSlicedClimateData();
+      const labels = data.map(d => d.year);
+
+      if (dtrChartInstance) dtrChartInstance.destroy();
+
+      dtrChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: '冬季冷溫累積時數 (<10°C, 左軸hr)',
+              data: data.map(d => d.coldHrs),
+              borderColor: '#234E3C',
+              backgroundColor: '#234E3C',
+              borderWidth: 2.4,
+              pointRadius: 3,
+              yAxisID: 'yCold',
+              tension: 0.25
+            },
+            {
+              type: 'line',
+              label: '甜柿高糖度轉色溫差門檻 (8.5°C)',
+              data: data.map(() => 8.5),
+              borderColor: '#DC2626',
+              borderWidth: 1.8,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              yAxisID: 'yDtr'
+            },
+            {
+              type: 'bar',
+              label: '秋季日夜溫差 DTR (右軸°C)',
+              data: data.map(d => d.dtr),
+              backgroundColor: data.map(d => d.dtr >= 8.5 ? 'rgba(217, 107, 39, 0.82)' : 'rgba(217, 107, 39, 0.35)'),
+              borderRadius: 4,
+              yAxisID: 'yDtr'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: { font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }, color: '#1E2421' }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(30, 36, 33, 0.96)',
+              titleFont: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 12, weight: '800' },
+              bodyFont: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 12 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 10.5, weight: '700' }, color: '#68736D' }
+            },
+            yDtr: {
+              type: 'linear',
+              position: 'right',
+              min: 6.5,
+              max: 10.5,
+              ticks: {
+                stepSize: 0.5,
+                callback: v => v + '°C',
+                color: '#B55318',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }
+              },
+              title: {
+                display: true,
+                text: '秋季日夜溫差 (°C)',
+                color: '#B55318',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }
+              }
+            },
+            yCold: {
+              type: 'linear',
+              position: 'left',
+              min: 200,
+              max: 480,
+              grid: { color: 'rgba(234, 231, 225, 0.7)' },
+              ticks: {
+                callback: v => v + 'h',
+                color: '#234E3C',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }
+              },
+              title: {
+                display: true,
+                text: '冬季低溫時數 (hr)',
+                color: '#234E3C',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMonthlyPhenologyChart() {
+      const ctx = document.getElementById('monthlyPhenologyChart').getContext('2d');
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+
+      const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+      const avgHigh = [20.8, 21.7, 24.3, 27.6, 30.2, 32.5, 33.9, 33.6, 32.4, 29.9, 26.6, 22.5];
+      const avgLow  = [11.5, 12.1, 14.4, 17.8, 21.1, 23.4, 24.3, 24.2, 23.1, 20.4, 17.1, 13.0];
+      const dtrBand = avgHigh.map((h, i) => Number((h - avgLow[i]).toFixed(1)));
+
+      monthlyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: '月均日間最高溫 (°C)',
+              data: avgHigh,
+              borderColor: '#D96B27',
+              backgroundColor: 'rgba(217, 107, 39, 0.14)',
+              borderWidth: 2.4,
+              pointRadius: 3,
+              tension: 0.35,
+              fill: '+1'
+            },
+            {
+              label: '月均夜間最低溫 (°C)',
+              data: avgLow,
+              borderColor: '#234E3C',
+              backgroundColor: 'rgba(35, 78, 60, 0.08)',
+              borderWidth: 2.4,
+              pointRadius: 3,
+              tension: 0.35
+            },
+            {
+              label: '月均日夜溫差 DTR (°C)',
+              data: dtrBand,
+              borderColor: '#68736D',
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              pointRadius: 3,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: { font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' }, color: '#1E2421' }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(30, 36, 33, 0.96)',
+              callbacks: {
+                afterBody: (items) => `東勢站該月日夜溫差帶寬：${dtrBand[items[0].dataIndex]}°C`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 10.5, weight: '700' }, color: '#68736D' }
+            },
+            y: {
+              min: 6,
+              max: 36,
+              grid: { color: 'rgba(234, 231, 225, 0.7)' },
+              ticks: {
+                stepSize: 5,
+                callback: v => v + '°C',
+                font: { family: '"Plus Jakarta Sans", "Noto Sans TC"', size: 11, weight: '700' },
+                color: '#1E2421'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function setChartPeriod(count) {
+      chartPeriodCount = count;
+      [51, 31, 11].forEach(c => {
+        const btn = document.getElementById(`btn-period-${c}`);
+        if (c === count) {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-sage-700 text-white shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer';
+        }
+      });
+      renderMainClimateChart();
+      renderDtrChillingChart();
+    }
+
+    function togglePrecisionScale() {
+      isPrecisionStretched = !isPrecisionStretched;
+      const btn = document.getElementById('btn-precision-toggle');
+      const label = document.getElementById('precision-label');
+      if (isPrecisionStretched) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-persimmon-600 text-white hover:bg-persimmon-700 shadow-xs transition cursor-pointer';
+        label.textContent = '拉長精細刻度模式：0.2°C 格線 (已開啟)';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-ink-700 text-white hover:bg-ink-900 shadow-xs transition cursor-pointer';
+        label.textContent = '切換為：拉長精細刻度模式 (0.2°C)';
+      }
+      renderMainClimateChart();
+      renderDtrChillingChart();
+    }
+
+    function setMainChartLayer(mode) {
+      mainLayerMode = mode;
+      const btnMean = document.getElementById('layer-mean');
+      const btnExt = document.getElementById('layer-extremes');
+      if (mode === 'mean') {
+        btnMean.className = 'px-3 py-1 rounded-full font-bold bg-ink-900 text-white transition cursor-pointer';
+        btnExt.className = 'px-3 py-1 rounded-full font-bold bg-white text-ink-700 border border-hairline hover:bg-sage-50 transition cursor-pointer';
+      } else {
+        btnExt.className = 'px-3 py-1 rounded-full font-bold bg-ink-900 text-white transition cursor-pointer';
+        btnMean.className = 'px-3 py-1 rounded-full font-bold bg-white text-ink-700 border border-hairline hover:bg-sage-50 transition cursor-pointer';
+      }
+      renderMainClimateChart();
+    }
+
+    // =========================================================================
+    // 3. AI-GENERATED ORCHARD PATROL JOURNAL (10 SEASONAL RECORDS + PERSISTENCE)
+    // =========================================================================
+    const DEFAULT_PATROL_LOGS = [
+      {
+        id: 'patrol-101',
+        date: '2026-11-04',
+        zone: '東勢摩天嶺 (680m)',
+        crop: '甜柿 · 富有／次郎',
+        category: '甜柿',
+        stage: '秋季轉色成熟與採收期',
+        maxT: 27.6,
+        minT: 15.8,
+        dtr: 11.8,
+        humidity: 64,
+        statusType: 'optimal',
+        statusText: '黃金高糖溫差 (11.8°C)',
+        observation: '摩天嶺高海拔坡地日照通透，入夜山風下沉降溫快，果實轉色均勻呈深橘紅色，果粉完整無裂果。',
+        aiDiagnosis: '東勢站（C0F9U0）推估高海拔園區日夜溫差高達 11.8°C，夜溫降至 15.8°C 有效抑制夜間呼吸消耗，實測果實糖度達 16.8°Brix。建議維持土壤微濕即可，切勿於採前大水漫灌以免稀釋糖分。'
+      },
+      {
+        id: 'patrol-102',
+        date: '2026-09-22',
+        zone: '東勢軟埤坑 (510m)',
+        crop: '甜柿 · 富有／次郎',
+        category: '甜柿',
+        stage: '果實肥大轉色初期',
+        maxT: 32.4,
+        minT: 24.5,
+        dtr: 7.9,
+        humidity: 76,
+        statusType: 'warning',
+        statusText: '秋老虎暖夜警訊 (7.9°C)',
+        observation: '九月下旬秋老虎持續，夜間氣溫偏高不下，部分內膛背光面果實轉色速度較去年同期延遲約一週。',
+        aiDiagnosis: '對應東勢站近年「秋季暖夜效應」趨勢：日夜溫差僅 7.9°C（低於 8.5°C 理想轉色門檻）。建議適度疏剪過密徒長枝增加果園通風散熱，並葉面噴施磷酸一鉀（高磷鉀肥）輔助花青素轉色。'
+      },
+      {
+        id: 'patrol-103',
+        date: '2026-07-28',
+        zone: '東勢中嵙里 (380m)',
+        crop: '高接梨 · 新興梨／豐水梨',
+        category: '高接梨',
+        stage: '夏季套袋肥大與採收前夕',
+        maxT: 36.2,
+        minT: 25.0,
+        dtr: 11.2,
+        humidity: 62,
+        statusType: 'danger',
+        statusText: '極端高溫日燒警報 (36.2°C)',
+        observation: '東勢站午後測得 36.2°C 酷熱高溫，西曬坡面套袋表面溫度極高；草生栽培區地表溫度比清耕區低 4.3°C。',
+        aiDiagnosis: '近十年東勢 ≥35°C 高溫日數增至 24 天，日燒與二點葉蟎（紅蜘蛛）風險極高。請於 11:00–15:00 啟動樹冠上方微噴霧間歇降溫，保留果園草生覆蓋保濕，並檢查雙層白色防曬套袋是否緊貼果皮。'
+      },
+      {
+        id: 'patrol-104',
+        date: '2026-06-18',
+        zone: '東勢石角里 (420m)',
+        crop: '高接梨 · 新興梨／豐水梨',
+        category: '高接梨',
+        stage: '豐水梨採收與糖度衝刺期',
+        maxT: 33.5,
+        minT: 23.6,
+        dtr: 9.9,
+        humidity: 72,
+        statusType: 'optimal',
+        statusText: '採前風味濃縮期 (9.9°C)',
+        observation: '豐水梨果點轉褐色成熟特徵明顯，果肉清脆多汁，午後陣雨後園區排水溝渠宣洩順暢。',
+        aiDiagnosis: '採收前 10 天應停止施用氮肥，維持適度日夜溫差以利果糖轉化。近期午後雷陣雨頻率增加，須留意雨後炭疽病與輪紋病孢子飛濺，採收後應立即預冷維持脆度。'
+      },
+      {
+        id: 'patrol-105',
+        date: '2026-05-12',
+        zone: '東勢中嵙里 (380m)',
+        crop: '高接梨 · 新興梨／豐水梨',
+        category: '高接梨',
+        stage: '疏果定果與套袋作業期',
+        maxT: 30.8,
+        minT: 21.2,
+        dtr: 9.6,
+        humidity: 74,
+        statusType: 'optimal',
+        statusText: '穩定肥大微氣候 (9.6°C)',
+        observation: '已完成第二輪疏果，每果叢保留 1–2 顆果型端正之健壯幼果，果實直徑達 3.5 公分開始套袋。',
+        aiDiagnosis: '五月氣溫穩步攀升，套袋前務必完成一次病蟲害綜合防治（防範梨木蝨與黑星病），並補充鈣鎂肥強化果皮細胞壁，降低夏季高溫期生理裂果與水心病機率。'
+      },
+      {
+        id: 'patrol-106',
+        date: '2026-02-21',
+        zone: '東勢中嵙里 (380m)',
+        crop: '高接梨 · 新興梨／豐水梨',
+        category: '高接梨',
+        stage: '春季開花授粉與著果期',
+        maxT: 24.4,
+        minT: 9.9,
+        dtr: 14.5,
+        humidity: 58,
+        statusType: 'danger',
+        statusText: '二月倒春寒劇烈溫差 (14.5°C)',
+        observation: '昨日白天溫暖如夏，清晨輻射冷卻急降至 9.9°C，單日溫差高達 14.5°C，剛綻放梨花受冷風吹襲。',
+        aiDiagnosis: '東勢站典型「二月倒春寒鋸齒震盪」！低於 10°C 易導致花粉管伸長受阻、授粉不良。建議於寒流前夕果園畦溝灌水保溫，並噴施海藻精與硼鈣葉面肥提升花器抗寒力，必要時進行人工輔助授粉。'
+      },
+      {
+        id: 'patrol-107',
+        date: '2026-01-14',
+        zone: '東勢石角里 (420m)',
+        crop: '高接梨 · 新興梨／豐水梨',
+        category: '高接梨',
+        stage: '冬季高接嫁接與催芽期',
+        maxT: 21.3,
+        minT: 11.6,
+        dtr: 9.7,
+        humidity: 69,
+        statusType: 'warning',
+        statusText: '暖冬冷溫時數偏低警訊',
+        observation: '本季東勢站累積 <10°C 低溫僅 268 小時（較 30 年前減少 34%），母樹自然休眠較淺、萌芽時間不一。',
+        aiDiagnosis: '因應東勢長期暖冬趨勢，建議嫁接前精準控管梨穗冷藏低溫時數，嫁接後立即套上透明保濕袋營造微型溫室，可有效抵抗日夜溫差並將嫁接成活率穩定維持在 88% 以上。'
+      },
+      {
+        id: 'patrol-108',
+        date: '2025-12-10',
+        zone: '東勢石角里 (420m)',
+        crop: '茂谷柑 · 精品柑橘',
+        category: '茂谷柑',
+        stage: '冬季轉色成熟與採前增糖期',
+        maxT: 24.2,
+        minT: 13.8,
+        dtr: 10.4,
+        humidity: 63,
+        statusType: 'optimal',
+        statusText: '柑橘高糖降酸溫差 (10.4°C)',
+        observation: '茂谷柑果皮轉為亮麗橙黃色，油胞細緻緊實，前期噴施碳酸鈣白塗劑有效保護果面未受日燒。',
+        aiDiagnosis: '12 月初東勢站日夜溫差穩定維持 10.4°C，是茂谷柑降低檸檬酸、提升糖酸比的黃金氣候視窗。請留意冬季大陸冷氣團低於 10°C 時之寒害防風，並於採收前 2 週控水提升風味。'
+      },
+      {
+        id: 'patrol-109',
+        date: '2025-08-14',
+        zone: '東勢軟埤坑 (510m)',
+        crop: '茂谷柑 · 精品柑橘',
+        category: '茂谷柑',
+        stage: '夏季果實膨大與防日燒期',
+        maxT: 35.8,
+        minT: 24.6,
+        dtr: 11.2,
+        humidity: 67,
+        statusType: 'danger',
+        statusText: '茂谷柑夏季日燒高風險 (35.8°C)',
+        observation: '茂谷柑果皮薄且向陽面受強烈紫外線直射，午後高溫突破 35.8°C，部分樹冠外圍果實出現微黃日燒前兆。',
+        aiDiagnosis: '茂谷柑極度畏懼夏季高溫日燒！請立即補噴果面碳酸鈣防曬劑（白塗劑），維持果園草生栽培降低地表熱輻射，並加強監測鏽蟎（銹蜱）以免果皮變黑影響商品價值。'
+      },
+      {
+        id: 'patrol-110',
+        date: '2025-04-16',
+        zone: '東勢摩天嶺 (680m)',
+        crop: '甜柿 · 富有／次郎',
+        category: '甜柿',
+        stage: '春季開花與生理落果期',
+        maxT: 28.9,
+        minT: 18.1,
+        dtr: 10.8,
+        humidity: 61,
+        statusType: 'warning',
+        statusText: '春旱低濕與生理落果監測',
+        observation: '四月中旬連續半月少雨乾燥，甜柿進入第一次生理落果期，新梢葉背發現零星二點葉蟎活動。',
+        aiDiagnosis: '東勢春旱日數較過去增加，水分劇烈波動易加劇甜柿生理落果。建議維持滴灌穩定供水，避免一次性大水灌溉，並釋放捕植蟎進行生物防治抑制紅蜘蛛族群。'
+      }
+    ];
+
+    const STORAGE_KEY = 'dongshi_orchard_patrol_logs_v2';
+    let patrolLogs = [];
+    let activeCropFilter = 'ALL';
+
+    function loadPatrolLogs() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            patrolLogs = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('localStorage unavailable, using default dataset');
+      }
+      patrolLogs = [...DEFAULT_PATROL_LOGS];
+    }
+
+    function savePatrolLogs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(patrolLogs));
+      } catch (err) {
+        // Ignore storage quota issues
+      }
+    }
+
+    function updateLogCounters() {
+      const count = patrolLogs.length;
+      document.getElementById('navLogCount').textContent = count;
+      document.getElementById('kpiLogCount').textContent = `${count} 筆`;
+    }
+
+    function renderPatrolFeed() {
+      const container = document.getElementById('journalFeedContainer');
+      const filtered = activeCropFilter === 'ALL'
+        ? patrolLogs
+        : patrolLogs.filter(item => item.category === activeCropFilter);
+
+      updateLogCounters();
+
+      container.innerHTML = filtered.map(log => {
+        let pillClass = 'bg-sage-100 text-sage-800 border-sage-200';
+        let dotClass = 'bg-sage-700';
+        if (log.statusType === 'warning') {
+          pillClass = 'bg-amber-50 text-amber-800 border-amber-200';
+          dotClass = 'bg-amber-500';
+        } else if (log.statusType === 'danger') {
+          pillClass = 'bg-red-50 text-red-800 border-red-200';
+          dotClass = 'bg-red-600';
+        }
+
+        return `
+          <article class="hairline-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <!-- Card Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-ink-900 text-white text-xs font-extrabold tracking-wide">${log.date}</span>
+                <span class="text-base font-black text-ink-900">${log.crop}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-canvas border border-hairline text-xs font-bold text-ink-700">${log.zone}</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${pillClass}">
+                <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+                ${log.statusText}
+              </span>
+            </div>
+
+            <!-- Dongshi Station C0F9U0 Microclimate Snapshot Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-canvas p-3 rounded-2xl border border-hairline text-xs">
+              <div>
+                <span class="text-ink-400 block font-medium">物候生長階段</span>
+                <strong class="text-ink-900 font-extrabold mt-0.5 block">${log.stage}</strong>
+              </div>
+              <div>
+                <span class="text-ink-400 block font-medium">當日最高 / 最低溫</span>
+                <strong class="font-extrabold mt-0.5 block">
+                  <span class="text-persimmon-700">${log.maxT}°C</span> / <span class="text-sage-700">${log.minT}°C</span>
+                </strong>
+              </div>
+              <div>
+                <span class="text-ink-400 block font-medium">日夜溫差 (DTR)</span>
+                <strong class="text-persimmon-700 font-black text-sm mt-0.5 block">${log.dtr}°C</strong>
+              </div>
+              <div>
+                <span class="text-ink-400 block font-medium">相對濕度 (C0F9U0)</span>
+                <strong class="text-ink-900 font-extrabold mt-0.5 block">${log.humidity}%</strong>
+              </div>
+            </div>
+
+            <!-- Field Observation -->
+            <div class="text-xs sm:text-sm text-ink-700 leading-relaxed">
+              <strong class="text-ink-900 font-extrabold">田間巡檢狀況：</strong>${log.observation}
+            </div>
+
+            <!-- AI Agronomic Diagnosis Box -->
+            <div class="p-4 rounded-2xl bg-sage-50/70 border border-sage-200/80 text-xs sm:text-sm text-ink-900 leading-relaxed">
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-sage-800 uppercase tracking-wider mb-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+                </svg>
+                <span>AI 微氣候農事診斷與栽培建議</span>
+              </div>
+              <p class="text-ink-700">${log.aiDiagnosis}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setCropFilter(crop) {
+      activeCropFilter = crop;
+      ['ALL', '高接梨', '甜柿', '茂谷柑'].forEach(c => {
+        const btn = document.getElementById(`crop-filter-${c}`);
+        if (c === crop) {
+          btn.className = 'px-3 py-1 rounded-full bg-ink-900 text-white transition cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-ink-700 hover:text-ink-900 transition cursor-pointer';
+        }
+      });
+      renderPatrolFeed();
+    }
+
+    function updateFormDtrBadge() {
+      const maxT = parseFloat(document.getElementById('inputMaxT').value) || 0;
+      const minT = parseFloat(document.getElementById('inputMinT').value) || 0;
+      const dtr = Math.max(0, maxT - minT).toFixed(1);
+      const badge = document.getElementById('formDtrBadge');
+
+      if (maxT >= 35) {
+        badge.textContent = `${dtr}°C · 極端高溫日燒預警`;
+        badge.className = 'text-sm font-black text-red-600';
+      } else if (dtr >= 13 && minT <= 11) {
+        badge.textContent = `${dtr}°C · 倒春寒劇烈溫差`;
+        badge.className = 'text-sm font-black text-red-600';
+      } else if (dtr >= 8.8) {
+        badge.textContent = `${dtr}°C · 黃金糖度溫差`;
+        badge.className = 'text-sm font-black text-persimmon-700';
+      } else {
+        badge.textContent = `${dtr}°C · 暖夜溫差偏小`;
+        badge.className = 'text-sm font-black text-amber-700';
+      }
+    }
+
+    document.getElementById('inputMaxT').addEventListener('input', updateFormDtrBadge);
+    document.getElementById('inputMinT').addEventListener('input', updateFormDtrBadge);
+
+    function applyWeatherScenario() {
+      const scenario = document.getElementById('inputScenario').value;
+      const map = {
+        autumn_ideal:      { max: 28.2, min: 16.5, hum: 64, crop: '甜柿 · 富有／次郎', zone: '東勢摩天嶺 (680m)' },
+        autumn_warm_night: { max: 32.1, min: 24.4, hum: 76, crop: '甜柿 · 富有／次郎', zone: '東勢軟埤坑 (510m)' },
+        spring_cold_snap:  { max: 24.2, min: 10.0, hum: 58, crop: '高接梨 · 新興梨／豐水梨', zone: '東勢中嵙里 (380m)' },
+        summer_heatwave:   { max: 36.4, min: 25.1, hum: 62, crop: '茂谷柑 · 精品柑橘', zone: '東勢石角里 (420m)' },
+        winter_warm:       { max: 21.8, min: 12.2, hum: 70, crop: '高接梨 · 新興梨／豐水梨', zone: '東勢中嵙里 (380m)' }
+      };
+      const cfg = map[scenario];
+      if (cfg) {
+        document.getElementById('inputMaxT').value = cfg.max;
+        document.getElementById('inputMinT').value = cfg.min;
+        document.getElementById('inputHumidity').value = cfg.hum;
+        document.getElementById('inputCrop').value = cfg.crop;
+        document.getElementById('inputZone').value = cfg.zone;
+        updateFormDtrBadge();
+      }
+    }
+
+    function handleGeneratePatrolLog(e) {
+      e.preventDefault();
+      const date = document.getElementById('inputDate').value;
+      const zone = document.getElementById('inputZone').value;
+      const crop = document.getElementById('inputCrop').value;
+      const maxT = parseFloat(document.getElementById('inputMaxT').value);
+      const minT = parseFloat(document.getElementById('inputMinT').value);
+      const humidity = parseInt(document.getElementById('inputHumidity').value, 10) || 68;
+      const dtr = Number(Math.max(0, maxT - minT).toFixed(1));
+      const userObs = document.getElementById('inputObs').value.trim();
+
+      let category = '高接梨';
+      if (crop.includes('甜柿')) category = '甜柿';
+      else if (crop.includes('茂谷柑')) category = '茂谷柑';
+
+      let stage = '秋季轉色與糖度累積期';
+      let statusType = 'optimal';
+      let statusText = `黃金糖度溫差 (${dtr}°C)`;
+      let autoObs = `${zone}示範果園例行微氣候巡檢，樹冠日照通風良好，果實發育穩健。`;
+      let aiDiagnosis = `東勢站（C0F9U0）觀測當日日夜溫差達 ${dtr}°C，夜間低溫降至 ${minT}°C 有效降低果實夜間呼吸消耗，極利於${category}糖分累積與風味濃縮。建議維持土壤適度微濕，避免過量氮肥影響果實品質。`;
+
+      if (maxT >= 35) {
+        stage = '夏季高溫防日燒管理期';
+        statusType = 'danger';
+        statusText = `極端高溫日燒警報 (${maxT}°C)`;
+        autoObs = `${zone}午後高溫達 ${maxT}°C，強日照直射樹冠外圍果實，草生栽培區地表明顯較涼爽。`;
+        aiDiagnosis = `超越東勢站 50 年同期高溫常模！高溫伴隨強日照極易引發日燒與葉蟎（紅蜘蛛）繁殖。建議於 11:00–15:00 啟動樹冠微噴霧降溫，茂谷柑補噴碳酸鈣白塗劑，並保留草生覆蓋降低地表熱輻射。`;
+      } else if (minT <= 11 && dtr >= 12.5) {
+        stage = '春季開花授粉與防寒期';
+        statusType = 'danger';
+        statusText = `倒春寒劇烈溫差 (${dtr}°C)`;
+        autoObs = `${zone}清晨輻射冷卻急降至 ${minT}°C，單日溫差高達 ${dtr}°C，剛萌動花苞面臨冷害風險。`;
+        aiDiagnosis = `符合東勢站近年「二月倒春寒鋸齒震盪」特徵。低溫易影響授粉與花粉管伸長，建議寒流前夕果園灌水利用水體比熱保溫，並葉面噴施海藻精與硼鈣肥提升抗逆境能力。`;
+      } else if (dtr < 8.5) {
+        stage = '暖夜轉色與樹勢調節期';
+        statusType = 'warning';
+        statusText = `暖夜溫差偏小 (${dtr}°C)`;
+        autoObs = `${zone}夜間低溫偏高（${minT}°C），日夜溫差縮小至 ${dtr}°C，果皮轉色節奏略為趨緩。`;
+        aiDiagnosis = `受秋老虎暖夜效應影響，當日溫差低於 8.5°C 理想門檻。建議適度疏剪內膛徒長枝增加通風散熱，並補充磷酸一鉀葉面肥輔助花青素合成與甜度提升。`;
+      }
+
+      const newRecord = {
+        id: 'patrol-' + Date.now(),
+        date,
+        zone,
+        crop,
+        category,
+        stage,
+        maxT,
+        minT,
+        dtr,
+        humidity,
+        statusType,
+        statusText,
+        observation: userObs || autoObs,
+        aiDiagnosis
+      };
+
+      patrolLogs.unshift(newRecord);
+      savePatrolLogs();
+      setCropFilter('ALL');
+      document.getElementById('inputObs').value = '';
+      showToast('已依據東勢站 (C0F9U0) 微氣候生成新巡園紀錄');
+    }
+
+    function resetDefaultLogs() {
+      patrolLogs = [...DEFAULT_PATROL_LOGS];
+      savePatrolLogs();
+      setCropFilter('ALL');
+      showToast('已還原預設 10 筆東勢 AI 巡園紀錄');
+    }
+
+    // =========================================================================
+    // 4. SECTION NAVIGATION, MODALS & TOAST HELPERS
+    // =========================================================================
+    function switchSection(target) {
+      const navIds = ['all', 'climate', 'presentation', 'journal'];
+      navIds.forEach(id => {
+        const btn = document.getElementById(`nav-${id}`);
+        if (id === target) {
+          btn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage-700 text-white shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-ink-700 hover:text-ink-900 transition cursor-pointer';
+        }
+      });
+
+      const secClimate = document.getElementById('section-climate');
+      const secPres = document.getElementById('section-presentation');
+      const secJournal = document.getElementById('section-journal');
+
+      if (target === 'all') {
+        secClimate.classList.remove('hidden');
+        secPres.classList.remove('hidden');
+        secJournal.classList.remove('hidden');
+      } else {
+        secClimate.classList.toggle('hidden', target !== 'climate');
+        secPres.classList.toggle('hidden', target !== 'presentation');
+        secJournal.classList.toggle('hidden', target !== 'journal');
+      }
+
+      if (target === 'all' || target === 'climate') {
+        renderMainClimateChart();
+        renderDtrChillingChart();
+        renderMonthlyPhenologyChart();
+      }
+    }
+
+    function toggleStationModal() {
+      document.getElementById('stationModal').classList.toggle('hidden');
+    }
+
+    function toggleSpeechCueCard() {
+      const drawer = document.getElementById('speechCueDrawer');
+      const label = document.getElementById('speech-cue-label');
+      const isHidden = drawer.classList.toggle('hidden');
+      label.textContent = isHidden ? '開啟成發口頭發表重點提示卡' : '收合成發口頭發表重點提示卡';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastNotification');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+      updateFormDtrBadge();
+      loadPatrolLogs();
+      renderPatrolFeed();
+      renderMainClimateChart();
+      renderDtrChillingChart();
+      renderMonthlyPhenologyChart();
+    });
+  </script>
+</body>
+</html>
